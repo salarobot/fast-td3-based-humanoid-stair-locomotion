@@ -1,0 +1,95 @@
+stairs:
+  step_height: 0.12        # final riser height [m]
+  step_depth: 0.30         # tread depth [m]  (inclination = atan(height/depth))
+  width: 1.2               # flight width [m]
+  num_steps: 10            # risers per flight in the final task
+  landing_length: 1.6      # top landing beyond the last riser [m]
+  lane_separation: 1.4     # centre-to-centre distance of the parallel flights (U-turn)
+  friction: 1.0            # nominal sliding friction of terrain and feet
+  approach: 0.8            # flat distance from spawn to the first riser [m]
+
+sim:
+  timestep: 0.005
+  control_decimation: 4    # 50 Hz policy
+  solver_iterations: 10
+  ls_iterations: 10
+  threads: 6
+
+planner:                   # outputs ONLY forward speed and yaw-rate commands
+  speed: 0.45
+  max_yaw_rate: 0.8
+  yaw_gain: 1.5
+  lookahead: 0.45
+  landing_pause_s: 1.0     # zero command on reaching the landing (stabilise)
+  success_stand_s: 2.0     # stand still at the goal before success counts
+
+observation:
+  history: 3
+  scan_x: [-0.3, -0.15, 0.0, 0.1, 0.2, 0.3, 0.4, 0.55, 0.7]
+  scan_y: [-0.2, 0.0, 0.2]
+
+gait:
+  frequency: 1.25          # Hz
+  swing_height: 0.09       # sole clearance above the local step surface [m]
+
+# weights are multiplied by the control step (0.02 s); "once_" terms are not
+reward:
+  track_lin_vel: 2.0
+  track_yaw_rate: 2.0      # raised from 1.0 and now uses the gait-cycle average (cpu_2h never learned to turn)
+  feet_phase: 1.0
+  contact_schedule: 0.5
+  alive: 0.75
+  orientation: -2.0
+  ang_vel_xy: -0.02
+  lin_vel_z: -0.2
+  base_height: -10.0
+  action_rate: -0.01
+  torque: -0.00002
+  energy: -0.0002
+  joint_vel: -0.0005
+  joint_limit: -5.0
+  speed_limit: -0.5
+  feet_slip: -0.25
+  edge_placement: -0.5
+  impact: -0.002
+  collision: -1.0
+  hip_deviation: -0.2
+  waist_deviation: -1.0
+  feet_proximity: -5.0
+  stand_still: -0.15
+  cross_track: -0.5
+  stall: -2.0              # stair levels only (see rewards.py); added after cpu_2h, untested on stairs
+  once_new_step: 0.2       # first stable support on each new step, once per episode
+  once_top: 0.5
+  once_turn: 0.5
+  once_success: 2.0
+  once_fall: -4.0
+
+# pass test for flat levels, on 0.8 s averages. The cpu_2h run used yaw_error 0.40, which
+# let a policy that cannot turn pass; 0.25 applies to new runs (untested in training).
+flat_success:
+  lin_error: 0.25
+  yaw_error: 0.25
+  min_forward_ratio: 0.6
+
+termination:
+  max_tilt_cos: 0.5        # torso tilt beyond 60 degrees
+  min_base_height: 0.40    # pelvis above the surface below it [m]
+  max_cross_track: 0.75    # distance from the route [m]
+
+domain_randomization:
+  friction: [0.6, 1.2]
+  mass_scale: [0.9, 1.1]
+  torso_payload: [-1.0, 1.0]
+  motor_strength: [0.85, 1.0]
+  gain_scale: [0.9, 1.1]
+  armature_scale: [0.9, 1.2]
+  joint_friction_scale: [0.5, 2.0]
+  joint_offset: 0.02
+  action_delay_prob: 0.5   # one control step (20 ms)
+  push_interval_s: [5.0, 10.0]
+  push_velocity: 0.5
+  step_height_jitter: 0.005
+  noise: {gyro: 0.2, gravity: 0.05, joint_pos: 0.01, joint_vel: 1.0, scan: 0.015, scan_offset: 0.02,
+          scan_dropout: 0.02, pose_xy: 0.05, pose_yaw: 0.05}
+  pool_per_level: 12       # pre-randomised physics variants per curriculum level

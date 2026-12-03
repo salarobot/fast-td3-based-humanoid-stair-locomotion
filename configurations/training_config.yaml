@@ -1,0 +1,52 @@
+common: &common
+  seed: 1
+  # FastTD3 values from the official hyperparams.py (MuJoCo Playground G1 unless noted)
+  gamma: 0.97
+  tau: 0.1
+  critic_lr: 0.0003
+  actor_lr: 0.0003
+  weight_decay: 0.1
+  num_atoms: 101
+  v_min: -10.0
+  v_max: 10.0
+  num_updates: 2
+  policy_frequency: 2
+  policy_noise: 0.001
+  noise_clip: 0.5
+  std_min: 0.001
+  std_max: 0.4
+  init_scale: 0.01
+  use_cdq: true
+  num_steps: 1
+  learning_starts: 10
+  curriculum: {promote_at: 0.8, min_episodes: 24, review_fraction: 0.2}
+  log_every: 100              # iterations
+  checkpoint_minutes: 10
+
+profiles:
+  # Laptop development profile (i7-9750H). Smaller than the paper's regime; chosen from
+  # phase4_checks/bench_training_iteration.py. Not equivalent to the official setup.
+  cpu:
+    <<: *common
+    device: cpu
+    torch_threads: 6
+    num_envs: 256
+    num_probe_envs: 8         # noise-free environments that drive curriculum promotion
+    batch_size: 2048
+    critic_hidden_dim: 512
+    actor_hidden_dim: 256
+    buffer_size: 3200         # per environment
+    amp: false
+  # For an RTX 4090-class GPU: official network/batch sizes, learner and replay on the GPU,
+  # physics still on the host CPU. NOT TESTED (no such GPU was available).
+  gpu:
+    <<: *common
+    device: cuda
+    torch_threads: 8
+    num_envs: 1024
+    num_probe_envs: 16
+    batch_size: 32768
+    critic_hidden_dim: 1024
+    actor_hidden_dim: 512
+    buffer_size: 5120         # about 13 GB of GPU memory with these observation sizes
+    amp: true

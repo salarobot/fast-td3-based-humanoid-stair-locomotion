@@ -1,0 +1,11 @@
+# Python 3.10, tested on CPU (Linux, i7-9750H). Install torch first:
+#   pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cpu
+#   (GPU: install a CUDA build of torch that supports your card - untested here)
+mujoco==3.12.0
+numpy==2.2.6
+tensordict==0.15.6
+PyYAML==6.0.4
+pytest==9.2.0
+ImageIO==2.38.0
+imageio-ffmpeg==0.8.2
+matplotlib==3.10.9

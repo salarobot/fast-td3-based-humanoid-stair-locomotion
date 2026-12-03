@@ -1,0 +1,31 @@
+# Unitree G1 29-DoF without dexterous hands. Approved choice: mode_15 primary, rev_1_0 robustness.
+# See docs/phase2_robot_model.md section 9 for the evidence and the uncertainties.
+variant: mode_15
+robustness_variant: rev_1_0
+
+controlled_joints: 15          # SDK indices 0-14 (legs + waist); 15-28 are PD-held
+
+# Per joint group: torque limit [N m] (conservative composite), armature [kg m^2],
+# joint friction [N m], PD gains, action scale [rad], default angle [rad] (left; right mirrored),
+# and URDF speed limit [rad/s].
+joints:
+  hip_pitch:      {effort: 88,   armature: 0.025102, friction: 0.1, kp: 100, kd: 3,   scale: 0.8,  default: -0.312, vmax: 20}
+  hip_roll:       {effort: 139,  armature: 0.025102, friction: 0.1, kp: 100, kd: 3,   scale: 0.25, default: 0.0,    vmax: 20}
+  hip_yaw:        {effort: 88,   armature: 0.010178, friction: 0.1, kp: 80,  kd: 2,   scale: 0.4,  default: 0.0,    vmax: 32}
+  knee:           {effort: 139,  armature: 0.025102, friction: 0.1, kp: 150, kd: 4,   scale: 1.1,  default: 0.669,  vmax: 20}
+  ankle_pitch:    {effort: 35,   armature: 0.007219, friction: 0.1, kp: 40,  kd: 2,   scale: 0.5,  default: -0.363, vmax: 30}
+  ankle_roll:     {effort: 35,   armature: 0.007219, friction: 0.1, kp: 30,  kd: 1.5, scale: 0.2,  default: 0.0,    vmax: 30}
+  waist_yaw:      {effort: 88,   armature: 0.010178, friction: 0.1, kp: 150, kd: 4,   scale: 0.2,  default: 0.0,    vmax: 32}
+  waist_roll:     {effort: 35,   armature: 0.007219, friction: 0.1, kp: 150, kd: 4,   scale: 0.1,  default: 0.0,    vmax: 30}
+  waist_pitch:    {effort: 35,   armature: 0.007219, friction: 0.1, kp: 150, kd: 4,   scale: 0.15, default: 0.0,    vmax: 30}
+  shoulder_pitch: {effort: 25,   armature: 0.003610, friction: 0.1, kp: 40,  kd: 1.5, scale: 0.0,  default: 0.2,    vmax: 37}
+  shoulder_roll:  {effort: 25,   armature: 0.003610, friction: 0.1, kp: 40,  kd: 1.5, scale: 0.0,  default: 0.2,    vmax: 37, mirror: true}
+  shoulder_yaw:   {effort: 25,   armature: 0.003610, friction: 0.1, kp: 40,  kd: 1.5, scale: 0.0,  default: 0.0,    vmax: 37}
+  elbow:          {effort: 25,   armature: 0.003610, friction: 0.1, kp: 40,  kd: 1.5, scale: 0.0,  default: 1.28,   vmax: 37}
+  wrist_roll:     {effort: 25,   armature: 0.003610, friction: 0.1, kp: 20,  kd: 1,   scale: 0.0,  default: 0.0,    vmax: 37}
+  wrist_pitch:    {effort: 5,    armature: 0.004250, friction: 0.1, kp: 20,  kd: 1,   scale: 0.0,  default: 0.0,    vmax: 22}
+  wrist_yaw:      {effort: 5,    armature: 0.004250, friction: 0.1, kp: 20,  kd: 1,   scale: 0.0,  default: 0.0,    vmax: 22}
+
+# Torque available falls linearly to zero between derate_start*vmax and vmax when the motor
+# drives further in the direction of motion. OUR ASSUMPTION: no official curve was found.
+speed_derate_start: 0.8
